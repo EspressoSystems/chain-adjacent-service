@@ -1,6 +1,6 @@
 use alloy::{
     primitives::{U256, address},
-    providers::ProviderBuilder,
+    providers::{Provider, ProviderBuilder},
     sol,
 };
 use std::{
@@ -21,6 +21,24 @@ sol! {
     }
 }
 
+fn nitro_version_matches(reported: &str, expected: &str) -> bool {
+    reported
+        .split('/')
+        .any(|part| part.split(['-', '+']).next() == Some(expected))
+}
+
+#[test]
+fn test_nitro_client_version_matches_release() {
+    let reported = "nitro/v3.12.4+960ca0a-20261110T061047Z/linux-arm64/go1.25.12";
+    assert!(nitro_version_matches(reported, "v3.12.4"));
+    assert!(!nitro_version_matches(reported, "v3.12.1"));
+    assert!(!nitro_version_matches(reported, "v3.12.40"));
+    assert!(nitro_version_matches(
+        "nitro/v3.12.4-960ca0a/linux-amd64/go1.25.12",
+        "v3.12.4"
+    ));
+}
+
 pub(crate) async fn check_arbos_version(rpc_url: &str) -> Result<(), String> {
     let expected_version = if cfg!(feature = "nitro-v3_12_1") {
         61u64
@@ -32,6 +50,18 @@ pub(crate) async fn check_arbos_version(rpc_url: &str) -> Result<(), String> {
             .parse()
             .map_err(|err| format!("invalid Nitro RPC URL {rpc_url}: {err}"))?,
     );
+    if let Ok(expected) = std::env::var("NITRO_EXPECTED_VERSION") {
+        let reported = provider
+            .get_client_version()
+            .await
+            .map_err(|err| format!("failed to query Nitro client version: {err}"))?;
+        if !nitro_version_matches(&reported, &expected) {
+            return Err(format!(
+                "expected Nitro {expected} at {rpc_url}, but web3_clientVersion reported {reported}"
+            ));
+        }
+        println!("Verified Nitro {expected} at {rpc_url} ({reported})");
+    }
     let arb_sys = ArbSys::new(
         address!("0000000000000000000000000000000000000064"),
         provider,

@@ -4,7 +4,7 @@ Chain Adjacent Service (CAS) connects Arbitrum Nitro rollups to Espresso. It imp
 
 After verification, CAS returns a certificate to the batch poster. The certificate contains a signature from the trusted execution environment (TEE) and the metadata needed for on-chain validation by the `SequencerInbox` contract.
 
-**Nitro versions:** Arbitrum Nitro v3.9.9, v3.10 and v3.12.1.
+**Nitro versions:** Arbitrum Nitro v3.9.9, v3.10, v3.12.1 and v3.12.4.
 
 ## Architecture
 
@@ -31,7 +31,13 @@ Nitro version features are mutually exclusive:
 | --- | --- |
 | `nitro-v3_9_9` (default) | Arbitrum Nitro v3.9.9 protocol |
 | `nitro-v3_10` | Arbitrum Nitro v3.10 protocol |
-| `nitro-v3_12_1` | Arbitrum Nitro v3.12.1 protocol |
+| `nitro-v3_12_1` | Arbitrum Nitro v3.12 protocol; used by the v3.12.1 and v3.12.4 E2E targets |
+
+A Cargo feature selects the CAS protocol implementation, while an E2E target
+selects the Nitro binary to test. The v3.12.4 target pins the official Nitro image
+by digest and reuses `nitro-v3_12_1` and its ArbOS 61 fixtures: the feed, DA and
+contract interfaces are unchanged between these Nitro patch releases. A new test
+target does not require a new Cargo feature or imply support for future releases.
 
 Build for a specific version:
 
@@ -150,11 +156,14 @@ just test-e2e-v3_9_9
 just generate-l1-state-v3_12_1
 just test-e2e-v3_12_1
 
+# Official Nitro v3.12.4 (reuses the checked-in v3.12.1 L1 state)
+just test-e2e-v3_12_4
+
 # Optional: filter to a specific test
 just test-e2e test_e2e_anytrust
 ```
 
-The E2E suite runs against ArbOS 61 for Nitro v3.12.1 and ArbOS 40 for v3.9.9 and v3.10. Tests check the active ArbOS version on startup.
+The E2E suite runs against ArbOS 61 for Nitro v3.12.1/v3.12.4 and ArbOS 40 for v3.9.9 and v3.10. Tests check the active ArbOS version on startup. The v3.12.4 target also checks `web3_clientVersion` so it fails if another Nitro version is running.
 
 ### Docker Compose helpers
 
