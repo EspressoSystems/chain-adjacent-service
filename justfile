@@ -119,6 +119,15 @@ test-e2e-v3_12_1 filter="":
     set +a
     RUST_BACKTRACE=1 cargo test --locked --test nitro --no-default-features --features e2e,nitro-v3_12_1 {{filter}} -- --test-threads=1
 
+# Run all E2E tests against official Nitro v3.12.4 with the v3.12 protocol feature.
+test-e2e-v3_12_4 filter="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    set -a
+    source e2e/nitro/.env.v3_12_4
+    set +a
+    RUST_BACKTRACE=1 cargo test --locked --test nitro --no-default-features --features e2e,nitro-v3_12_1 {{filter}} -- --test-threads=1
+
 test: test-v3_10 test-v3_9_9 test-v3_12_1
 
 # ─── L1 state generation ──────────────────────────────────────────────────────

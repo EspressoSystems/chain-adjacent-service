@@ -98,6 +98,10 @@ jobs:
             version: v3_12_1
             feature: nitro-v3_12_1
             env-file: .env.v3_12_1
+          - name: v3.12.4
+            version: v3_12_4
+            feature: nitro-v3_12_1
+            env-file: .env.v3_12_4
         group: [general, anytrust, drift]
         include:
           # `filter` selects tests positionally, `skip` deselects. Exactly one of

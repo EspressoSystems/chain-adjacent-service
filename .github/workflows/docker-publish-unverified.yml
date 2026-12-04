@@ -51,6 +51,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # v3.12.4 aliases use the same build/digest as the compatible v3.12.1 profile.
       - uses: docker/metadata-action@v5
         id: meta
         with:
@@ -64,6 +65,11 @@ jobs:
             type=sha,prefix=
             type=semver,pattern={{version}},suffix=-nitro${{ matrix.nitro.version }}-unverified
             type=semver,pattern={{major}}.{{minor}},suffix=-nitro${{ matrix.nitro.version }}-unverified
+            type=ref,event=branch,suffix=-v3_12_4-unverified,enable=${{ matrix.nitro.version == '3.12.1' }}
+            type=ref,event=pr,suffix=-v3_12_4-unverified,enable=${{ matrix.nitro.version == '3.12.1' }}
+            type=sha,prefix=,suffix=-v3_12_4-unverified,enable=${{ matrix.nitro.version == '3.12.1' }}
+            type=semver,pattern={{version}},suffix=-nitro3.12.4-unverified,enable=${{ matrix.nitro.version == '3.12.1' }}
+            type=semver,pattern={{major}}.{{minor}},suffix=-nitro3.12.4-unverified,enable=${{ matrix.nitro.version == '3.12.1' }}
 
       - uses: docker/build-push-action@v6
         with:
