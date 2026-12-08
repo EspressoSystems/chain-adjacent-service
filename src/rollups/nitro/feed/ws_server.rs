@@ -28,6 +28,12 @@ use super::client::{
 };
 use super::message::{BroadcastFeedMessage, BroadcastMessage};
 
+// Bound per-client replay copies independently of the retained queue size.
+const MAX_REPLAY_MESSAGES_PER_CHUNK: usize = 100;
+// Keep ordinary replay frames below the default client's 1 MiB read limit.
+// A single larger message is preserved; messages are never split or dropped.
+const REPLAY_FRAME_TARGET_BYTES: usize = 512 * 1024;
+
 #[derive(Debug, Error)]
 pub enum WsBroadcastServerError {
     #[error("io error: {0}")]
@@ -123,7 +129,7 @@ impl Backlog {
             .take_while(|m| m.sequence_number <= through_seq)
             // Bound per-client payload copies and JSON frames by message count.
             // This is not a byte limit: individual feed messages can vary in size.
-            .take(100)
+            .take(MAX_REPLAY_MESSAGES_PER_CHUNK)
             .cloned()
             .collect()
     }
@@ -416,9 +422,6 @@ async fn run_ws_client(
     let mut rx = shared.broadcast_tx.subscribe();
     let (mut sink, mut stream_rx) = ws.split();
 
-    // Keep ordinary replay frames below the default client's 1 MiB read limit.
-    // A single larger message is preserved; messages are never split or dropped.
-    const REPLAY_FRAME_TARGET_BYTES: usize = 512 * 1024;
     let write_timeout = shared.config.write_timeout;
     let ping_interval = shared.config.ping;
     let client_timeout = shared.config.client_timeout;
