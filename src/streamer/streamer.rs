@@ -276,10 +276,13 @@ impl<R: Rollup> Streamer<R> {
             find_contiguous_entries_after(&self.queue, self.last_broadcast_position);
         for entry in contiguous_entries {
             let seq = entry.sequence_number();
-            let feed_message = R::convert_entry_to_feed_message(entry);
-            match sender.try_send(feed_message) {
-                Ok(()) => {
+            // Reserve before cloning: a full channel must not clone a large
+            // retained suffix, or even the next payload on each retry.
+            match sender.try_reserve() {
+                Ok(permit) => {
+                    permit.send(R::convert_entry_to_feed_message(entry.clone()));
                     tracing::debug!(seq, "broadcast feed message to finalization channel");
+                    self.last_broadcast_position = seq;
                 }
                 Err(mpsc::error::TrySendError::Full(_)) => {
                     tracing::warn!(
@@ -293,7 +296,6 @@ impl<R: Rollup> Streamer<R> {
                     return;
                 }
             }
-            self.last_broadcast_position = seq;
         }
     }
 
@@ -432,19 +434,16 @@ impl<R: Rollup> Streamer<R> {
     }
 }
 
-fn find_contiguous_entries_after<T: RollupQueueEntry>(queue: &[T], last_pos: u64) -> Vec<T> {
+fn find_contiguous_entries_after<T: RollupQueueEntry>(queue: &[T], last_pos: u64) -> &[T] {
     let start_idx = queue.partition_point(|e| e.sequence_number() <= last_pos);
-    let mut idx = 0;
-    let mut result = Vec::new();
-    for entry in &queue[start_idx..] {
-        if entry.sequence_number() == last_pos + idx + 1 {
-            idx += 1;
-            result.push(entry.clone());
-        } else {
-            break;
-        }
-    }
-    result
+    let count = queue[start_idx..]
+        .iter()
+        .enumerate()
+        .take_while(|(idx, entry)| {
+            last_pos.checked_add(*idx as u64 + 1) == Some(entry.sequence_number())
+        })
+        .count();
+    &queue[start_idx..start_idx + count]
 }
 
 /// Polls for hotshot blocks from the Espresso client and adds them to the queue.
@@ -566,3 +565,7 @@ pub async fn poll_hotshot_blocks(
 #[cfg(test)]
 #[path = "streamer_tests.rs"]
 pub mod testing;
+
+#[cfg(test)]
+#[path = "capacity_tests.rs"]
+mod capacity_testing;

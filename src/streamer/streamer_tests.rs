@@ -77,8 +77,8 @@ fn queue_positions(streamer: &Streamer<MockRollup>) -> Vec<u64> {
     streamer.queue.iter().map(|e| e.sequence_number()).collect()
 }
 
-fn entry_positions<T: RollupQueueEntry>(entries: Vec<T>) -> Vec<u64> {
-    entries.into_iter().map(|e| e.sequence_number()).collect()
+fn entry_positions<T: RollupQueueEntry>(entries: &[T]) -> Vec<u64> {
+    entries.iter().map(|e| e.sequence_number()).collect()
 }
 
 // --- queue logic (no node; in-memory mock reader) ---
@@ -801,4 +801,43 @@ async fn test_dropped_message_recovers_when_resubmitted_out_of_order() {
         "after seq 4 reappears, all messages broadcast in order"
     );
     assert_eq!(streamer.last_broadcast_position, 10);
+}
+
+#[test]
+fn test_capacity_contiguous_scan_does_not_clone_unsent_suffix() {
+    struct CountedEntry {
+        seq: u64,
+        clones: Arc<AtomicUsize>,
+    }
+    impl Clone for CountedEntry {
+        fn clone(&self) -> Self {
+            self.clones.fetch_add(1, Ordering::Relaxed);
+            Self {
+                seq: self.seq,
+                clones: self.clones.clone(),
+            }
+        }
+    }
+    impl RollupQueueEntry for CountedEntry {
+        fn sequence_number(&self) -> u64 {
+            self.seq
+        }
+        fn hotshot_height(&self) -> u64 {
+            1
+        }
+    }
+    let clones = Arc::new(AtomicUsize::new(0));
+    let queue = (1..=20_000)
+        .map(|seq| CountedEntry {
+            seq,
+            clones: clones.clone(),
+        })
+        .collect::<Vec<_>>();
+    let entries = find_contiguous_entries_after(&queue, 0);
+    assert_eq!(entries.len(), 20_000);
+    assert_eq!(
+        clones.load(Ordering::Relaxed),
+        0,
+        "a full downstream channel must not require cloning the entire retained suffix"
+    );
 }

@@ -28,6 +28,12 @@ use super::client::{
 };
 use super::message::{BroadcastFeedMessage, BroadcastMessage};
 
+// Bound per-client replay copies independently of the retained queue size.
+const MAX_REPLAY_MESSAGES_PER_CHUNK: usize = 100;
+// Keep ordinary replay frames below the default client's 1 MiB read limit.
+// A single larger message is preserved; messages are never split or dropped.
+const REPLAY_FRAME_TARGET_BYTES: usize = 512 * 1024;
+
 #[derive(Debug, Error)]
 pub enum WsBroadcastServerError {
     #[error("io error: {0}")]
@@ -111,11 +117,19 @@ impl Backlog {
         self.messages.lock().len()
     }
 
-    fn get_since(&self, from_seq: u64) -> Vec<BroadcastFeedMessage> {
-        self.messages
-            .lock()
+    fn last_sequence_number(&self) -> Option<u64> {
+        self.messages.lock().last().map(|m| m.sequence_number)
+    }
+
+    fn get_range(&self, from_seq: u64, through_seq: u64) -> Vec<BroadcastFeedMessage> {
+        let messages = self.messages.lock();
+        let start = messages.partition_point(|m| m.sequence_number < from_seq);
+        messages[start..]
             .iter()
-            .filter(|m| m.sequence_number >= from_seq)
+            .take_while(|m| m.sequence_number <= through_seq)
+            // Bound per-client payload copies and JSON frames by message count.
+            // This is not a byte limit: individual feed messages can vary in size.
+            .take(MAX_REPLAY_MESSAGES_PER_CHUNK)
             .cloned()
             .collect()
     }
@@ -412,37 +426,56 @@ async fn run_ws_client(
     let ping_interval = shared.config.ping;
     let client_timeout = shared.config.client_timeout;
 
-    let backlog = shared.backlog.get_since(seq_num);
+    // Snapshot the tail after subscribing so later broadcasts remain in rx.
+    // Clone and serialize only one bounded chunk at a time.
+    let backlog_tail = shared.backlog.last_sequence_number();
+    let mut from_seq = seq_num;
     let mut last_sent_seq: Option<u64> = None;
-    if !backlog.is_empty() {
-        let backlog_len = backlog.len();
-        last_sent_seq = backlog.last().map(|m| m.sequence_number);
-        let bm = BroadcastMessage {
-            version: 1,
-            messages: backlog.into_iter().map(Some).collect(),
-            confirmed_sequence_number_message: None,
-        };
-        let payload = serde_json::to_string(&bm)?;
-        if tokio::time::timeout(write_timeout, sink.send(Frame::text(payload)))
-            .await
-            .is_err()
-        {
-            tracing::warn!(peer = %peer_addr, "write timeout sending backlog");
-            let remaining = shared.client_count.fetch_sub(1, Ordering::Relaxed) - 1;
-            tracing::info!(
-                peer = %peer_addr,
-                reason = "backlog_write_timeout",
-                client_count = remaining,
-                "client disconnected"
-            );
-            return Ok(());
+    while let Some(tail) = backlog_tail {
+        let backlog = shared.backlog.get_range(from_seq, tail);
+        if backlog.is_empty() {
+            break;
         }
-        tracing::debug!(
-            peer = %peer_addr,
-            backlog_len,
-            last_sent_seq = ?last_sent_seq,
-            "sent backlog to client"
-        );
+        let mut messages = Vec::new();
+        let mut encoded_bytes = 64; // Envelope plus separators, conservatively.
+        let mut chunk_last_seq = from_seq;
+        for message in backlog {
+            let message_bytes = serde_json::to_vec(&message)?.len() + 1;
+            if !messages.is_empty() && encoded_bytes + message_bytes > REPLAY_FRAME_TARGET_BYTES {
+                break;
+            }
+            encoded_bytes += message_bytes;
+            chunk_last_seq = message.sequence_number;
+            messages.push(Some(message));
+        }
+        let backlog_len = messages.len();
+        let payload = serde_json::to_string(&BroadcastMessage {
+            version: 1,
+            messages,
+            confirmed_sequence_number_message: None,
+        })?;
+        match tokio::time::timeout(write_timeout, sink.send(Frame::text(payload))).await {
+            Ok(Ok(())) => {}
+            result => {
+                let remaining = shared.client_count.fetch_sub(1, Ordering::Relaxed) - 1;
+                tracing::info!(peer = %peer_addr, reason = "backlog_write_failed", client_count = remaining,
+                    "client disconnected");
+                return match result {
+                    Ok(Err(err)) => Err(err.into()),
+                    _ => Ok(()),
+                };
+            }
+        }
+        last_sent_seq = Some(chunk_last_seq);
+        tracing::debug!(peer = %peer_addr, backlog_len, last_sent_seq = ?last_sent_seq,
+            "sent backlog chunk to client");
+        let Some(next) = chunk_last_seq.checked_add(1) else {
+            break;
+        };
+        from_seq = next;
+        if from_seq > tail {
+            break;
+        }
     }
 
     let mut last_heard = Instant::now();
@@ -792,3 +825,7 @@ mod tests {
         assert_eq!(backlog.count(), 0);
     }
 }
+
+#[cfg(test)]
+#[path = "capacity_tests.rs"]
+mod capacity_testing;
