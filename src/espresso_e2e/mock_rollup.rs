@@ -51,9 +51,8 @@ impl Rollup for MockRollup {
         starting_hotshot_height: u64,
     ) -> Vec<Self::Entry> {
         let mut parsed_entries = Vec::new();
-        let mut hotshot_height = starting_hotshot_height;
 
-        for block_txs in blocks {
+        for (hotshot_height, block_txs) in (starting_hotshot_height..).zip(blocks) {
             for tx in block_txs {
                 let payload = tx.payload();
 
@@ -65,8 +64,6 @@ impl Rollup for MockRollup {
                     hotshot_height,
                 });
             }
-
-            hotshot_height += 1;
         }
 
         parsed_entries

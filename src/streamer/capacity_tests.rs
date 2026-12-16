@@ -81,8 +81,7 @@ async fn test_capacity_signed_retention_finality_retry_and_recovery() {
     let mut l2_bytes = 0usize;
     let mut espresso_bytes = 0usize;
     let namespace = NamespaceId::from(33139u64);
-    let mut height = 1;
-    for first in (1..=total).step_by(50) {
+    for (height, first) in (1..).zip((1..=total).step_by(50)) {
         let mut messages = (first..=(first + 49).min(total))
             .map(|s| capacity_feed_message(s as u64))
             .collect::<Vec<_>>();
@@ -97,7 +96,6 @@ async fn test_capacity_signed_retention_finality_retry_and_recovery() {
             txs.push(Transaction::new(namespace, payload));
         }
         blocks.insert(height, txs);
-        height += 1;
     }
     let reader = Arc::new(CapacityReader {
         blocks,
