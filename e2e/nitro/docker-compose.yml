@@ -53,10 +53,8 @@ services:
       - "${ESPRESSO_SEQUENCER_API_PORT}:${ESPRESSO_SEQUENCER_API_PORT}"
       - "${ESPRESSO_DEV_NODE_PORT}:${ESPRESSO_DEV_NODE_PORT}"
       - "${ESPRESSO_BUILDER_PORT}:${ESPRESSO_BUILDER_PORT}"
-    # Consensus writes its SQLite files under /tmp. Keep them and the query DB
-    # in memory so slow disk writes don't delay availability of VID data.
-    tmpfs:
-      - /tmp:size=512m,mode=1777
+    volumes:
+      - espresso-data:/data
     environment:
       ESPRESSO_BUILDER_PORT: ${ESPRESSO_BUILDER_PORT}
       ESPRESSO_DEPLOYER_ACCOUNT_INDEX: ${ESPRESSO_DEPLOYER_ACCOUNT_INDEX}
@@ -64,12 +62,12 @@ services:
       ESPRESSO_NODE_API_PORT: ${ESPRESSO_SEQUENCER_API_PORT}
       ESPRESSO_SEQUENCER_API_PORT: ${ESPRESSO_SEQUENCER_API_PORT}
       ESPRESSO_SEQUENCER_ETH_MNEMONIC: ${ESPRESSO_SEQUENCER_ETH_MNEMONIC}
-      ESPRESSO_NODE_DATABASE_MAX_CONNECTIONS: 100
+      ESPRESSO_SEQUENCER_DATABASE_MAX_CONNECTIONS: 100
       ESPRESSO_DEV_NODE_EPOCH_HEIGHT: ${ESPRESSO_DEV_NODE_EPOCH_HEIGHT}
-      ESPRESSO_NODE_STORAGE_PATH: /tmp/espresso
+      ESPRESSO_SEQUENCER_STORAGE_PATH: /data/espresso
       RUST_LOG: warn
       # Let the dev node initialize its stake table on its own local Anvil chain.
-      ESPRESSO_DEV_NODE_VERSION: "0.6"
+      ESPRESSO_DEV_NODE_VERSION: "0.7"
     healthcheck:
       test:
         [
@@ -386,6 +384,7 @@ services:
 
 volumes:
   l1keystore:
+  espresso-data:
   nitro-sequencer:
   nitro-poster:
   nitro-validator:
