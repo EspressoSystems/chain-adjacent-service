@@ -207,14 +207,20 @@ pub mod testing {
             .expect("failed to submit transaction");
         assert!(tx_hash.to_string() == "TX~NgMAbMRT16XtCJ47yt6wSTwjGdMMFN6Z8okg1agD2waP");
 
-        // Allow time for the transaction to be sequenced and finalized
-        tokio::time::sleep(Duration::from_secs(2)).await;
-
-        let fetched_tx = node
-            .client
-            .fetch_transaction_by_hash(tx_hash)
-            .await
-            .expect("failed to fetch transaction");
+        // Submission can succeed before the query service indexes the transaction.
+        let fetched_tx = tokio::time::timeout(Duration::from_secs(30), async {
+            loop {
+                match node.client.fetch_transaction_by_hash(tx_hash).await {
+                    Ok(tx) => break tx,
+                    Err(err) if err.is::<NotFound>() => {
+                        tokio::time::sleep(Duration::from_millis(250)).await;
+                    }
+                    Err(err) => panic!("failed to fetch transaction {tx_hash}: {err:#}"),
+                }
+            }
+        })
+        .await
+        .expect("submitted transaction was not available within 30 seconds");
 
         let namepspace_transactions = node
             .client
