@@ -11,7 +11,7 @@ use espresso_types::{NamespaceId, Transaction};
 use light_client::LightClient;
 use light_client::client::{FallbackClient, QueryServiceClient};
 use light_client::state::{Genesis, LightClientOptions};
-use light_client::storage::{LightClientSqliteOptions, SqliteStorage};
+use light_client::storage::{LightClientSqliteOptions, SqlStorage};
 use reqwest::Url;
 use thiserror::Error;
 
@@ -60,7 +60,7 @@ pub trait EspressoReader: Send + Sync {
 /// Reads go through a [`FallbackClient`] over the configured query URLs: each request is tried
 /// on the next node when one is down or lagging, so a single flaky node does not stall catch-up.
 pub struct LightClientEspressoReader {
-    inner: Arc<LightClient<SqliteStorage, FallbackClient<QueryServiceClient>>>,
+    inner: Arc<LightClient<SqlStorage, FallbackClient<QueryServiceClient>>>,
 }
 
 impl LightClientEspressoReader {
@@ -345,6 +345,24 @@ mod light_client_tests {
         assert_eq!(payloads(&reader, ns_b, height).await, vec![tx_b]);
         let unused = payloads(&reader, ns_unused, height).await;
         assert!(unused.is_empty(), "unused namespace must verify as empty");
+    }
+
+    // Decaf /light-client/leaf/27770979. The old decoder expected a top-level
+    // "data" field on Timeout3 and stalled the streamer at this height.
+    #[test]
+    fn decodes_decaf_timeout3_leaf_proof() {
+        use hotshot_types::data::ViewChangeEvidence2;
+        use light_client::consensus::leaf::LeafProof;
+
+        let proof: LeafProof =
+            serde_json::from_str(include_str!("fixtures/decaf_leaf_27770979.json"))
+                .expect("decode Decaf timeout proof");
+        let leaf = proof.leaves().first().expect("requested leaf");
+        assert_eq!(leaf.height(), 27_770_979);
+        assert!(matches!(
+            &leaf.view_change_evidence,
+            Some(ViewChangeEvidence2::Timeout3(_))
+        ));
     }
 
     // The genesis chain id must deserialize from config JSON; Decaf behaviour keys off it.

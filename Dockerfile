@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM rust:1.94.1-bookworm AS builder
+FROM rust:1.95.0-bookworm AS builder
 
 # Select the Nitro variant with --build-arg CARGO_FEATURES=nitro-v3_12_1.
 ARG CARGO_FEATURES=nitro-v3_9_9
