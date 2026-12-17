@@ -47,11 +47,27 @@ cargo build --release --no-default-features --features nitro-v3_10
 
 ## Releases
 
-CAS release versions are independent of Nitro versions. Release images use
-`<CAS version>-nitro<Nitro version>`, for example:
+CAS uses `vA.B.C` (major.minor.patch). Choose which number to increment based
+on what changes for CAS users. CAS versions are independent of Espresso and Nitro.
+
+- **Patch (`C`)** for backward-compatible fixes, including changes that keep CAS
+  working after an Espresso node or Decaf upgrade. For example, `v0.1.4` restored
+  Decaf 0.7 proof decoding.
+- **Minor (`B`)** for new features. Before `v1.0.0`, also use a minor bump for
+  breaking changes, such as dropping a supported protocol or requiring a
+  configuration migration.
+- **Major (`A`)** for the first stable public API (`v1.0.0`) and breaking
+  changes after that.
+
+If an upstream upgrade requires no changes to CAS, skip the CAS release.
+
+Before tagging a release, set `package.version` in `Cargo.toml` to `A.B.C` and
+update the CAS entry in `Cargo.lock` in the same PR. Tag the merged commit
+`vA.B.C`. [Docker Publish](.github/workflows/docker-publish.yml) uses the Git tag
+to name images `<CAS version>-nitro<Nitro version>`.
 
 ```text
-ghcr.io/espressosystems/chain-adjacent-service:0.1.0-nitro3.12.1
+ghcr.io/espressosystems/chain-adjacent-service:0.1.4-nitro3.12.4
 ```
 
 Select the Nitro variant matching your deployment and pin its image digest.
