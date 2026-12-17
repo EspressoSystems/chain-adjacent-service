@@ -1,0 +1,287 @@
+{
+  "leaves": [
+    {
+      "view_number": 29610931,
+      "justify_qc": {
+        "data": {
+          "leaf_commit": "COMMIT~nmS_CumheP6KoZ_iAW5-bf4TjaASabKQ-f3Iwp-2J6Yz",
+          "epoch": 9257,
+          "block_number": 27770978
+        },
+        "vote_commitment": "COMMIT~JI_NqTgqjT1OUup9O8gCYFPYaAxil0Sw5AJUjkgTgcJA",
+        "view_number": 29610929,
+        "signatures": [
+          "BLS_SIG~Cm0bgA0L2Yz-RZ3PjGt3Qixmgldj3DgrJa2ZWELDXS-Uhw_fvSTnrKZLo6q3gX5ncAoN-psJI9579sFbCWnODG0",
+          {
+            "order": "bitvec::order::Lsb0",
+            "head": {
+              "width": 64,
+              "index": 0
+            },
+            "bits": 33,
+            "data": [
+              8577863326
+            ]
+          }
+        ],
+        "_pd": null
+      },
+      "next_epoch_justify_qc": null,
+      "parent_commitment": "COMMIT~nmS_CumheP6KoZ_iAW5-bf4TjaASabKQ-f3Iwp-2J6Yz",
+      "block_header": {
+        "version": {
+          "Version": {
+            "major": 0,
+            "minor": 7
+          }
+        },
+        "fields": {
+          "chain_config": {
+            "chain_config": {
+              "Left": {
+                "chain_id": "912559",
+                "max_block_size": "10000000",
+                "base_fee": "1",
+                "fee_contract": "0x42835083fd1d3fc5d799b5f6815ae4bf2623e6d0",
+                "fee_recipient": "0x0000000000000000000000000000000000000000",
+                "stake_table_contract": "0x40304fbe94d5e7d1492dd90c53a2d63e8506a037"
+              }
+            }
+          },
+          "height": 27770979,
+          "timestamp": 1797430300,
+          "timestamp_millis": 1797430300965,
+          "l1_head": 12349961,
+          "l1_finalized": {
+            "number": 12349878,
+            "timestamp": "0x6b2297d4",
+            "hash": "0xe1f8cd8909d920660a230925171d3ad66b0aee9c026f5a435034baaafb7d4658"
+          },
+          "payload_commitment": "AvidmGf2Commit~kQHyVh4KFsXZl9JyhgC-3P0DsEO12A1Fyx_kpijK3vAw",
+          "ns_table": {
+            "bytes": "AAAAAA=="
+          },
+          "block_merkle_tree_root": "MERKLE_COMM~UvBHE_O_PERtyH6Z8FkVO27lGjESOtwNNO-IeJOdatUgAAAAAAAAAGPApwEAAAAAqQ",
+          "fee_merkle_tree_root": "MERKLE_COMM~a-jtH1geUomnNL8QNE3ADhUfVR8BD82DkfwDUDcbjZgUAAAAAAAAAAIAAAAAAAAAjA",
+          "fee_info": {
+            "account": "0xb0cfa4e5893107e2995974ef032957752bb526e9",
+            "amount": "0"
+          },
+          "builder_signature": {
+            "r": "0x622e3394fd3847abd1c0e5b2b4e3a0e085304f834ae3a5d2379df287a55686b7",
+            "s": "0x21f2f97486a6adbfef9a0dbcca2f5ac15d173d8fbc70a7ae59dc89a6e741f3a4",
+            "v": 27
+          },
+          "reward_merkle_tree_root": "MERKLE_COMM~GdfrDNeN4H0pX5MbPEQzf_DVo4fQG5vCzva29XFXHbOgAAAAAAAAAJUAAAAAAAAAbw",
+          "total_reward_distributed": "39296296962305873958807000",
+          "next_stake_table_hash": null,
+          "leader_counts": [
+            81,
+            61,
+            30,
+            128,
+            143,
+            91,
+            83,
+            18,
+            134,
+            273,
+            271,
+            255,
+            127,
+            145,
+            41,
+            40,
+            52,
+            132,
+            59,
+            102,
+            90,
+            63,
+            17,
+            47,
+            29,
+            74,
+            24,
+            100,
+            81,
+            91,
+            79,
+            18,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "upgrade_certificate": null,
+      "block_payload": null,
+      "view_change_evidence": {
+        "Timeout3": {
+          "view_number": 29610930,
+          "epoch": 9257,
+          "latest": {
+            "lock_cert": {
+              "data": {
+                "leaf_commit": "COMMIT~nmS_CumheP6KoZ_iAW5-bf4TjaASabKQ-f3Iwp-2J6Yz",
+                "epoch": 9257,
+                "block_number": 27770978
+              },
+              "vote_commitment": "COMMIT~JI_NqTgqjT1OUup9O8gCYFPYaAxil0Sw5AJUjkgTgcJA",
+              "view_number": 29610929,
+              "signatures": [
+                "BLS_SIG~_W-wDpYoSvYJOqEEaZgySsWfNQ5H4q3Jp64_5yw96gb6kdpt4AKLi1vqZbTmlj0Xg5seslOPXi3imqTo0d-cE7Y",
+                {
+                  "order": "bitvec::order::Lsb0",
+                  "head": {
+                    "width": 64,
+                    "index": 0
+                  },
+                  "bits": 33,
+                  "data": [
+                    8578391566
+                  ]
+                }
+              ],
+              "_pd": null
+            },
+            "signatures": [
+              "BLS_SIG~kdWp8524A1v05dnPodMNnebmPisWGdvxdDrjoWZUUxVGlcq1khJyapHASW3EYB-giwNvOz-zzgNAzO9lbADdCPw",
+              {
+                "order": "bitvec::order::Lsb0",
+                "head": {
+                  "width": 64,
+                  "index": 0
+                },
+                "bits": 33,
+                "data": [
+                  2140134922
+                ]
+              }
+            ]
+          },
+          "earlier": []
+        }
+      },
+      "next_drb_result": null,
+      "with_epoch": true
+    }
+  ],
+  "proof": {
+    "NewProtocol": {
+      "cert2": {
+        "data": {
+          "leaf_commit": "COMMIT~q81ZzILm6E7BCskCKzPCL_Rg1IQiQOs3eBaDlzP1ycM1",
+          "epoch": 9257,
+          "block_number": 27770979
+        },
+        "vote_commitment": "COMMIT~_pxhF6r9vt-76gEc1M8peiSdozf_aNTU3H7En_qj3U44",
+        "view_number": 29610931,
+        "signatures": [
+          "BLS_SIG~VYCeFGl9lb38VA8APIX0GAlpxsDagZuKK29eeszedwFNBTC18Zjb5OR9NRNefOX-sFIS2-dEnfoSq_Rt8_I7mKQ",
+          {
+            "order": "bitvec::order::Lsb0",
+            "head": {
+              "width": 64,
+              "index": 0
+            },
+            "bits": 33,
+            "data": [
+              6401555976
+            ]
+          }
+        ],
+        "_pd": null
+      },
+      "leaf_qc": {
+        "data": {
+          "leaf_commit": "COMMIT~q81ZzILm6E7BCskCKzPCL_Rg1IQiQOs3eBaDlzP1ycM1",
+          "epoch": 9257,
+          "block_number": 27770979
+        },
+        "vote_commitment": "COMMIT~h4J2QLJYJNRMxsXXUqnvG_rbDoySsTKzibEb_hO7jfa_",
+        "view_number": 29610931,
+        "signatures": [
+          "BLS_SIG~ZE5BnyY1vST3I7t5t-Rd-Y6ryJmAQyRzsgJM2d9chxNf82yGEr6e8Oro2e58Hk2oUedA5j24QoK3jjNqVxPzm_k",
+          {
+            "order": "bitvec::order::Lsb0",
+            "head": {
+              "width": 64,
+              "index": 0
+            },
+            "bits": 33,
+            "data": [
+              6300884618
+            ]
+          }
+        ],
+        "_pd": null
+      }
+    }
+  }
+}

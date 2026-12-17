@@ -62,7 +62,7 @@ workflow dispatch. Existing commit and branch image tags retain their naming.
 
 ### Prerequisites
 
-- **Rust 1.94.1** (pinned in `rust-toolchain.toml`)
+- **Rust 1.95.0** (pinned in `rust-toolchain.toml`)
 - **Docker** (for E2E tests)
 
 ### Getting started
