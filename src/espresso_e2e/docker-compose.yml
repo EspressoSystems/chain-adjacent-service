@@ -1,6 +1,6 @@
 services:
   espresso-dev-node:
-    image: ghcr.io/espressosystems/espresso-network/espresso-dev-node:0.7.2.1@sha256:aa35315b37805ec102062a6b65b79168b2beab66635fb1443071a2259c658f53
+    image: ghcr.io/espressosystems/espresso-network/espresso-dev-node:0.7.2.3@sha256:f952f56fbf373c247169de64fa0a799a05af62d6e60868746734555f80ac6c4c
     platform: ${ESPRESSO_DEV_NODE_PLATFORM:-linux/amd64}
     ports:
       - "$ESPRESSO_SEQUENCER_API_PORT:$ESPRESSO_SEQUENCER_API_PORT"
